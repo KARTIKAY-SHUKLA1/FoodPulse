@@ -1,0 +1,589 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Observed",
+        "columns": [
+          {
+            "name": "customer",
+            "dataType": "int64",
+            "sourceColumn": "customer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "restaurant",
+            "dataType": "int64",
+            "sourceColumn": "restaurant",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "orders",
+            "dataType": "int64",
+            "sourceColumn": "orders",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Observed",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    folder=\"processed\", name=\"observed\",",
+                "    Raw = Csv.Document(File.Contents(Root & \"\\data\\\" & folder & \"\\\" & name & \".csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw,[PromoteAllScalars=true]),",
+                "    Blank = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Types = List.Transform(Table.ColumnNames(Blank), each {_, ",
+                "        if List.Contains({\"campaign\",\"month\",\"channel\",\"status\",\"zone\",\"segment\",\"stage\"},_) then type text",
+                "        else if List.Contains({\"stamp\",\"placed\",\"delivered\",\"started\"},_) then type datetime",
+                "        else if _=\"day\" then type date",
+                "        else if _=\"minutes\" then type number else Int64.Type}),",
+                "    Result = Table.TransformColumnTypes(Blank,Types,\"en-US\")",
+                "in Result"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Campaigns",
+        "columns": [
+          {
+            "name": "campaign",
+            "dataType": "string",
+            "sourceColumn": "campaign",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "channel",
+            "dataType": "string",
+            "sourceColumn": "channel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "clicks",
+            "dataType": "int64",
+            "sourceColumn": "clicks",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "impressions",
+            "dataType": "int64",
+            "sourceColumn": "impressions",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "spend",
+            "dataType": "int64",
+            "sourceColumn": "spend",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Campaigns",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    folder=\"synthetic\", name=\"campaigns\",",
+                "    Raw = Csv.Document(File.Contents(Root & \"\\data\\\" & folder & \"\\\" & name & \".csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw,[PromoteAllScalars=true]),",
+                "    Blank = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Types = List.Transform(Table.ColumnNames(Blank), each {_, ",
+                "        if List.Contains({\"campaign\",\"month\",\"channel\",\"status\",\"zone\",\"segment\",\"stage\"},_) then type text",
+                "        else if List.Contains({\"stamp\",\"placed\",\"delivered\",\"started\"},_) then type datetime",
+                "        else if _=\"day\" then type date",
+                "        else if _=\"minutes\" then type number else Int64.Type}),",
+                "    Result = Table.TransformColumnTypes(Blank,Types,\"en-US\")",
+                "in Result"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Sessions",
+        "columns": [
+          {
+            "name": "sid",
+            "dataType": "int64",
+            "sourceColumn": "sid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "buyer",
+            "dataType": "int64",
+            "sourceColumn": "buyer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "started",
+            "dataType": "dateTime",
+            "sourceColumn": "started",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "day",
+            "dataType": "dateTime",
+            "sourceColumn": "day",
+            "summarizeBy": "none",
+            "formatString": "dd MMM"
+          },
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "channel",
+            "dataType": "string",
+            "sourceColumn": "channel",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "campaign",
+            "dataType": "string",
+            "sourceColumn": "campaign",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "depth",
+            "dataType": "int64",
+            "sourceColumn": "depth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase",
+            "dataType": "int64",
+            "sourceColumn": "purchase",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "segment",
+            "dataType": "string",
+            "sourceColumn": "segment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "acquired",
+            "dataType": "int64",
+            "sourceColumn": "acquired",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sessions",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    folder=\"synthetic\", name=\"sessions\",",
+                "    Raw = Csv.Document(File.Contents(Root & \"\\data\\\" & folder & \"\\\" & name & \".csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw,[PromoteAllScalars=true]),",
+                "    Blank = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Types = List.Transform(Table.ColumnNames(Blank), each {_, ",
+                "        if List.Contains({\"campaign\",\"month\",\"channel\",\"status\",\"zone\",\"segment\",\"stage\"},_) then type text",
+                "        else if List.Contains({\"stamp\",\"placed\",\"delivered\",\"started\"},_) then type datetime",
+                "        else if _=\"day\" then type date",
+                "        else if _=\"minutes\" then type number else Int64.Type}),",
+                "    Result = Table.TransformColumnTypes(Blank,Types,\"en-US\")",
+                "in Result"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Observed Orders",
+            "expression": "SUM(Observed[orders])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Observed Buyers",
+            "expression": "DISTINCTCOUNT(Observed[customer])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Placed Orders",
+            "expression": "COUNTROWS(Orders)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Completed Orders",
+            "expression": "COUNT(Orders[minutes])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gross INR",
+            "expression": "SUM(Orders[gross])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Net Basket",
+            "expression": "SUM(Orders[net])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Discount INR",
+            "expression": "SUM(Orders[discount])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "AOV",
+            "expression": "DIVIDE([Gross INR], [Completed Orders])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "Completion Rate",
+            "expression": "DIVIDE([Completed Orders], [Placed Orders])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Cancellation Rate",
+            "expression": "DIVIDE([Placed Orders]-[Completed Orders], [Placed Orders])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Mean Minutes",
+            "expression": "AVERAGE(Orders[minutes])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Median Minutes",
+            "expression": "MEDIAN(Orders[minutes])",
+            "formatString": "0.00"
+          },
+          {
+            "name": "Late Share",
+            "expression": "AVERAGE(Orders[late])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Searches",
+            "expression": "COUNTROWS(Sessions)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Menus",
+            "expression": "CALCULATE([Searches], Sessions[depth]>=2)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Carts",
+            "expression": "CALCULATE([Searches], Sessions[depth]>=3)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Checkouts",
+            "expression": "CALCULATE([Searches], Sessions[depth]>=4)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Purchases",
+            "expression": "SUM(Sessions[purchase])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Conversion",
+            "expression": "DIVIDE([Purchases], [Searches])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Cart Loss",
+            "expression": "DIVIDE([Carts]-[Purchases], [Carts])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Checkout Loss",
+            "expression": "DIVIDE([Checkouts]-[Purchases], [Checkouts])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Reached",
+            "expression": "COUNTROWS(Events)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Prior Sessions",
+            "expression": "VAR k = SELECTEDVALUE(Events[step]) RETURN IF(k>1, CALCULATE([Reached], REMOVEFILTERS(Events[stage], Events[step]), Events[step]=k-1))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Lost Sessions",
+            "expression": "IF(NOT ISBLANK([Prior Sessions]), [Prior Sessions]-[Reached])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Drop Rate",
+            "expression": "DIVIDE([Lost Sessions],[Prior Sessions])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "First Buyers",
+            "expression": "SUM(Sessions[acquired])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Returning Buyers",
+            "expression": "CALCULATE(DISTINCTCOUNT(Sessions[buyer]), Sessions[segment]=\"Returning\", Sessions[purchase]=1)",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat Orders",
+            "expression": "[Purchases]-[First Buyers]",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Spend INR",
+            "expression": "SUM(Campaigns[spend])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "CTR",
+            "expression": "DIVIDE(SUM(Campaigns[clicks]), SUM(Campaigns[impressions]))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Click Conversion",
+            "expression": "DIVIDE([Purchases], SUM(Campaigns[clicks]))",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "CAC",
+            "expression": "DIVIDE([Spend INR], [First Buyers])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "CPO",
+            "expression": "DIVIDE([Spend INR], [Purchases])",
+            "formatString": "₹#,0.00"
+          },
+          {
+            "name": "ROAS",
+            "expression": "DIVIDE([Net Basket], [Spend INR])",
+            "formatString": "0.00\"x\""
+          },
+          {
+            "name": "Discount Usage",
+            "expression": "DIVIDE(CALCULATE([Completed Orders], Orders[discount]>0), [Completed Orders])",
+            "formatString": "0.00%"
+          }
+        ]
+      },
+      {
+        "name": "Orders",
+        "columns": [
+          {
+            "name": "sid",
+            "dataType": "int64",
+            "sourceColumn": "sid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "placed",
+            "dataType": "dateTime",
+            "sourceColumn": "placed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "delivered",
+            "dataType": "dateTime",
+            "sourceColumn": "delivered",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "status",
+            "dataType": "string",
+            "sourceColumn": "status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "zone",
+            "dataType": "string",
+            "sourceColumn": "zone",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "rid",
+            "dataType": "int64",
+            "sourceColumn": "rid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "amount",
+            "dataType": "int64",
+            "sourceColumn": "amount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "discount",
+            "dataType": "int64",
+            "sourceColumn": "discount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "minutes",
+            "dataType": "double",
+            "sourceColumn": "minutes",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "gross",
+            "dataType": "int64",
+            "sourceColumn": "gross",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "net",
+            "dataType": "int64",
+            "sourceColumn": "net",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "late",
+            "dataType": "int64",
+            "sourceColumn": "late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "hour_of_day",
+            "dataType": "int64",
+            "sourceColumn": "hour_of_day",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    folder=\"synthetic\", name=\"orders\",",
+                "    Raw = Csv.Document(File.Contents(Root & \"\\data\\\" & folder & \"\\\" & name & \".csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw,[PromoteAllScalars=true]),",
+                "    Blank = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Types = List.Transform(Table.ColumnNames(Blank), each {_, ",
+                "        if List.Contains({\"campaign\",\"month\",\"channel\",\"status\",\"zone\",\"segment\",\"stage\"},_) then type text",
+                "        else if List.Contains({\"stamp\",\"placed\",\"delivered\",\"started\"},_) then type datetime",
+                "        else if _=\"day\" then type date",
+                "        else if _=\"minutes\" then type number else Int64.Type}),",
+                "    Result = Table.TransformColumnTypes(Blank,Types,\"en-US\")",
+                "in Result"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Events",
+        "columns": [
+          {
+            "name": "sid",
+            "dataType": "int64",
+            "sourceColumn": "sid",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "step",
+            "dataType": "int64",
+            "sourceColumn": "step",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "stage",
+            "dataType": "string",
+            "sourceColumn": "stage",
+            "summarizeBy": "none",
+            "sortByColumn": "step"
+          },
+          {
+            "name": "stamp",
+            "dataType": "dateTime",
+            "sourceColumn": "stamp",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Events",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    folder=\"synthetic\", name=\"events\",",
+                "    Raw = Csv.Document(File.Contents(Root & \"\\data\\\" & folder & \"\\\" & name & \".csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Raw,[PromoteAllScalars=true]),",
+                "    Blank = Table.ReplaceValue(Headers,\"\",null,Replacer.ReplaceValue,Table.ColumnNames(Headers)),",
+                "    Types = List.Transform(Table.ColumnNames(Blank), each {_, ",
+                "        if List.Contains({\"campaign\",\"month\",\"channel\",\"status\",\"zone\",\"segment\",\"stage\"},_) then type text",
+                "        else if List.Contains({\"stamp\",\"placed\",\"delivered\",\"started\"},_) then type datetime",
+                "        else if _=\"day\" then type date",
+                "        else if _=\"minutes\" then type number else Int64.Type}),",
+                "    Result = Table.TransformColumnTypes(Blank,Types,\"en-US\")",
+                "in Result"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "SessionsToCampaigns",
+        "fromTable": "Sessions",
+        "fromColumn": "campaign",
+        "toTable": "Campaigns",
+        "toColumn": "campaign",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "EventsToSessions",
+        "fromTable": "Events",
+        "fromColumn": "sid",
+        "toTable": "Sessions",
+        "toColumn": "sid",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "OrdersToSessions",
+        "fromTable": "Orders",
+        "fromColumn": "sid",
+        "toTable": "Sessions",
+        "toColumn": "sid",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "Root",
+        "kind": "m",
+        "expression": "\"SET_PROJECT_ROOT\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ]
+  }
+}
