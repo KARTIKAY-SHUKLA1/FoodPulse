@@ -1,0 +1,6 @@
+table_name,rows,duplicates,missing
+observed,12832,0,{}
+campaigns,9,0,{}
+sessions,24000,0,{}
+events,70884,0,{}
+orders,6947,0,"{'delivered': 452, 'minutes': 452, 'late': 452}"
