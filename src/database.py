@@ -37,6 +37,8 @@ def load(frames):
 def queries(engine, export=True):
     out = {}
     with engine.connect() as db:
+        if engine.name == "mysql":
+            db.exec_driver_sql("SET SESSION div_precision_increment=12")
         for q in (
             Path("sql/analytics_queries.sql").read_text(encoding="utf-8-sig").split(";")
         ):
