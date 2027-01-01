@@ -6,6 +6,34 @@
 
 **Stack** · Python, Pandas, NumPy, SQLAlchemy, MySQL 8, SQLite, SQL, Jupyter, Matplotlib, Seaborn, Power BI, DAX, Excel and Pytest.
 
+## Power BI Dashboard Preview
+
+These four pages come from the exported Power BI report. Only the bottom chart on the executive page uses **observed data** from Encalientes. All other visuals use **simulated Q1 2025 data**.
+
+### Executive Business Overview
+
+The top cards and charts show simulated order value, completion and demand by zone. The separate monthly trend covers 18,991 observed orders from 100 selected customers in Mexico.
+
+![Executive Business Overview — simulated KPIs and observed monthly demand](docs/screenshots/executive-business-overview.png)
+
+### Product and Conversion Analytics
+
+Of 24,000 simulated searches, 6,495 led to delivery. The largest drop came between menu view and cart, where 9,437 sessions ended.
+
+![Product and Conversion Analytics — simulated session funnel and drop-offs](docs/screenshots/product-and-conversion-analytics.png)
+
+### Growth and Campaign Analytics
+
+The nine simulated campaigns generated 4,333 first purchases at ₹62.61 per new buyer. The monthly chart uses the same color for both series. In March, 1,072 first orders and 1,100 repeat orders accounted for 2,172 deliveries.
+
+![Growth and Campaign Analytics — simulated campaign costs and returns](docs/screenshots/growth-and-campaign-analytics.png)
+
+### Delivery and Operations Analytics
+
+The simulated median delivery took 36 minutes. West had the highest share of deliveries over 45 minutes, and the restaurant table highlights where to investigate delays.
+
+![Delivery and Operations Analytics — simulated delivery times and cancellations](docs/screenshots/delivery-and-operations-analytics.png)
+
 ## Evidence
 
 |Scope|Result|Decision|
@@ -20,7 +48,7 @@
 ![Observed monthly orders](reports/figures/observed.png)
 ![Simulated funnel](reports/figures/funnel.png)
 
-The Excel workbook includes a native PivotTable, structured tables, filtered detail, three charts and 12 reconciled formula KPIs. The [native PBIP](dashboards/powerbi/project/FoodPulse.pbip) contains four pages and 40 visual containers. Desktop refreshed five tables and all 35 DAX measures matched reference checks. Rendered interactions remain unverified. No PBIX or PDF is included.
+The Excel workbook includes a native PivotTable, structured tables, filtered detail, three charts and 12 reconciled formula KPIs. The [native PBIP](dashboards/powerbi/project/FoodPulse.pbip) contains four pages and 40 visual containers. Desktop refreshed five tables and all 35 DAX measures matched reference checks. The previews show the exported report with filters set to All. Interactive slicer behavior remains untested.
 
 ## Data and architecture
 
