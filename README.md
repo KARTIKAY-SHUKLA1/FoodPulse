@@ -4,6 +4,8 @@
 
 [Decision brief](reports/insights/brief.md) · [Excel workbook](dashboards/excel/FoodPulse.xlsx) · [Executed notebook](notebooks/FoodPulse.ipynb) · [27 SQL queries](sql/analytics_queries.sql) · [Native Power BI project](dashboards/powerbi/README.md)
 
+**Stack** · Python, Pandas, NumPy, SQLAlchemy, MySQL 8, SQLite, SQL, Jupyter, Matplotlib, Seaborn, Power BI, DAX, Excel and Pytest.
+
 ## Evidence
 
 |Scope|Result|Decision|
@@ -22,7 +24,7 @@ The Excel workbook includes a native PivotTable, structured tables, filtered det
 
 ## Data and architecture
 
-[Encalientes order matrix](https://data.mendeley.com/datasets/2h5v92w5hm/1), Sanchez et al. (2023), Mendeley Data V1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reshaped into 12,832 nonempty customer–restaurant–month counts and aggregated for analysis. No matching event logs, campaign spend, order prices or delivery timestamps were available. All session and order details come from NumPy seed 4141. The two populations share no keys.
+[Encalientes order matrix](https://data.mendeley.com/datasets/2h5v92w5hm/1), Sanchez et al. (2023), Mendeley Data V1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reshaped into 12,832 nonempty customer–restaurant–month counts and aggregated for analysis. The sample represents the top 100 customers of Encalientes in Aguascalientes, Mexico. No matching event logs, campaign spend, order prices or delivery timestamps were available. All session and order details come from NumPy seed 4141. The two populations share no keys.
 
 ~~~mermaid
 flowchart LR
@@ -57,6 +59,12 @@ RealTrend uses LAG for monthly change. Funnel uses sequential CTEs for stage los
 
 **Simulated KPIs.** Completed gross baskets total ₹3,468,623 before ₹131,960 discounts. AOV is gross divided by deliveries. Completion divides deliveries by placements. Repeat rate is 37.09% of purchasing customers. CAC divides spend by first buyers. ROAS divides attributed after-discount basket value by spend. These values cannot establish platform revenue, profit, causal effects or promised-time compliance.
 
+## Quality and verification
+
+- **ETL** checks the source SHA-256, excludes subtotal columns, reconciles customer totals and rejects duplicate keys. In the simulation it checks event order, cancellation status and delivery timestamps.
+- **Exploratory analysis** covers order trends, basket sizes, restaurant demand, delivery times, cancellations and channel performance in the executed notebook.
+- **11 tests passed** on Windows. Python, SQL and Excel agreed on 12 summary KPIs. MySQL and SQLite returned matching results for all 27 queries. [Validation record](docs/validation.md)
+
 ## Run on Windows PowerShell
 
 Use 64-bit Python 3.14 (tested on 3.14.2). Close the workbook first. Initial setup and first data download require internet access.
@@ -84,3 +92,7 @@ The third command runs the entire refresh. Pandas and NumPy prepare the inputs, 
 |docs/|[Methods](docs/methods.md), [résumé variants](docs/resume.md), [interview guide](docs/interview.md) and [validation record](docs/validation.md)|
 
 The sample overrepresents frequent users. Simulated behavior reflects explicit rules, including a fixed pool of potential buyers. The brief is a reviewed snapshot for the supplied seed. Reassess it after changing assumptions. Original code uses the [MIT license](LICENSE).
+
+## Author
+
+Owned and maintained by [Kartikay Shukla](https://github.com/KARTIKAY-SHUKLA1).

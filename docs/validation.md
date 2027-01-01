@@ -25,9 +25,9 @@ Run `git log --reverse --oneline` to include the documentation commit and any su
 |cc41481|Relational load and audit|
 |0a791f6|27 business queries|
 |304adf5|Executed notebook and charts|
-|975f985|Excel and PivotTable|
-|ed5b8ec|Power BI build materials|
-|8049cd0|Integrated pipeline, timing correction, tests and findings|
-|62971f0|Portfolio documentation|
-|97d5806|Isolated MySQL verification|
-|73705e4|Native Power BI and DAX verification|
+|e8d50c5|Excel and PivotTable|
+|0ff93f9|Power BI build materials|
+|13e6401|Integrated pipeline, timing correction, tests and findings|
+|496197a|Portfolio documentation|
+|c67849b|Isolated MySQL verification|
+|b8cffc9|Native Power BI and DAX verification|

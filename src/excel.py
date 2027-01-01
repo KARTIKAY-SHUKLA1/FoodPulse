@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 import xlsxwriter
 
 FILE = "dashboards/excel/FoodPulse.xlsx"
@@ -159,7 +159,7 @@ def workbook(q):
 
 
 def strip_save_path():
-    """Remove Excel's optional last-save directory without rewriting PivotTables."""
+    """Remove the local directory and editor account without rewriting PivotTables."""
     from pathlib import Path
     import re
     from zipfile import ZipFile
@@ -173,10 +173,15 @@ def strip_save_path():
             rb'<x15ac:absPath [^>]*/>\s*</mc:Choice>\s*</mc:AlternateContent>',
             b"", xml,
         )
-        if clean == xml:
+        properties = source.read("docProps/core.xml")
+        public = re.sub(
+            rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>", b"", properties
+        )
+        if clean == xml and public == properties:
             return
+        replacements = {"xl/workbook.xml": clean, "docProps/core.xml": public}
         with ZipFile(temp, "w") as target:
             for item in source.infolist():
-                target.writestr(item, clean if item.filename == "xl/workbook.xml"
-                                else source.read(item))
+                content = replacements.get(item.filename)
+                target.writestr(item, source.read(item) if content is None else content)
     temp.replace(path)
