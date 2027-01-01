@@ -156,3 +156,27 @@ def workbook(q):
             ]
         ):
             w.merge_range(3 + i * 2, 0, 3 + i * 2, 7, line, label)
+
+
+def strip_save_path():
+    """Remove Excel's optional last-save directory without rewriting PivotTables."""
+    from pathlib import Path
+    import re
+    from zipfile import ZipFile
+
+    path = Path(FILE)
+    temp = path.with_suffix(".tmp.xlsx")
+    with ZipFile(path) as source:
+        xml = source.read("xl/workbook.xml")
+        clean = re.sub(
+            rb'<mc:AlternateContent[^>]*>\s*<mc:Choice Requires="x15">\s*'
+            rb'<x15ac:absPath [^>]*/>\s*</mc:Choice>\s*</mc:AlternateContent>',
+            b"", xml,
+        )
+        if clean == xml:
+            return
+        with ZipFile(temp, "w") as target:
+            for item in source.infolist():
+                target.writestr(item, clean if item.filename == "xl/workbook.xml"
+                                else source.read(item))
+    temp.replace(path)

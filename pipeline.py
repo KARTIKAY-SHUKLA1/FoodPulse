@@ -33,7 +33,7 @@ def run():
     logging.info(audit)
     engine = load(frames)
     logging.info("Loaded %s", engine.name)
-    from src.excel import workbook
+    from src.excel import workbook, strip_save_path
     from src.checks import reconcile
     from src.eda import notebook
     import subprocess
@@ -60,6 +60,7 @@ def run():
                 ],
                 check=True,
             )
+    strip_save_path()
     reconcile(frames, q)
     logging.info("Reconciled SQL and workbook")
     notebook()
