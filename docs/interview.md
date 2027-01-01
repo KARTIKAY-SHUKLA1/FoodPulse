@@ -1,8 +1,8 @@
-﻿# Talking through FoodPulse
+# Talking through FoodPulse
 
 ## 60-second introduction
 
-“I wanted to understand where a food delivery team should investigate lost orders. I found a licensed dataset of real monthly demand and used Python to reconcile 18,991 orders. It covers only the top 100 customers and has no event or delivery timestamps. I built a separate, seeded simulation to explore the rest of the customer journey. I loaded both into separate relational tables, ran 27 SQL analyses and checked 12 KPIs in Excel. The simulation shows why a single abandonment number can mislead. Of 1,977 checkouts without a delivery, 452 actually placed an order that was cancelled. I would investigate those through operations and instrument payment failures for the rest. I also prepared DAX measures and a Power BI build guide. The project demonstrates how I would decide what to test. It doesn't estimate real business impact.”
+“I wanted to understand where a food delivery team should investigate lost orders. I found a licensed dataset of real monthly demand and used Python to reconcile 18,991 orders. It covers only the top 100 customers and has no event or delivery timestamps. I built a separate, seeded simulation to explore the rest of the customer journey. I loaded both into separate relational tables, ran 27 SQL analyses and checked 12 KPIs in Excel. The simulation shows why a single abandonment number can mislead. Of 1,977 checkouts without a delivery, 452 actually placed an order that was cancelled. I would investigate those through operations and instrument payment failures for the rest. I refreshed the four-page Power BI project and verified 35 measures. The project demonstrates how I would decide what to test. It doesn't estimate real business impact.”
 
 ## Walkthrough
 
@@ -17,7 +17,7 @@ Open the [architecture](../README.md), then show [SQL](../sql/analytics_queries.
 5. **How did you clean the workbook?** I filled merged headers across columns, kept month labels, dropped blanks and checked customer and overall totals.
 6. **Why use a seed?** It reproduces scenarios with the same code and libraries. It doesn't make assumed probabilities realistic.
 7. **How does ETL handle reruns?** It checks the cached source hash, rebuilds frames and replaces table rows in a transaction, deleting children first.
-8. **Which database did you test?** SQLite through SQLAlchemy. Local MySQL authentication failed, so MySQL support remains unverified.
+8. **Which database did you test?** SQLite and isolated MySQL 8.0.45 through SQLAlchemy. All 27 queries matched across 3,848 rows. I increased session-level precision for ratios.
 9. **Why use a CTE?** Funnel counts sessions per stage first. A second step uses LAG to retrieve the prior count without nesting windows.
 10. **When would you use RANK instead of ROW_NUMBER?** RANK preserves ties for restaurant comparisons. ROW_NUMBER with an ID tie-breaker selects one favorite.
 11. **How do you prevent invalid conversions?** Sort within session, reject duplicate times and require steps starting at one without gaps. Check delivery events against orders.

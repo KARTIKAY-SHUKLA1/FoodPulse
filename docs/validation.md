@@ -1,4 +1,4 @@
-﻿# Delivery and validation record
+# Delivery and validation record
 
 Run environment • Windows PowerShell, Python 3.14.2, SQLite and native desktop Excel. See [README](../README.md) for installation and exact execution commands.
 
@@ -8,7 +8,10 @@ Run environment • Windows PowerShell, Python 3.14.2, SQLite and native desktop
 - Excel desktop recalculated the workbook. OpenPyXL inspection found 14 sheets, 11 tables, three charts and a native PivotTable. All five notebook code cells executed and seven PNGs were saved.
 - Pytest passed 11 tests. One third-party anyio deprecation warning appeared. Windows Jupyter issued local kernel transport and event loop warnings. pip check found no broken requirements. The build environment inherited system packages. A clean-machine install was not tested.
 - [Full results and recommended experiments](../reports/insights/brief.md) • [Role-specific bullets](resume.md) • [Interview preparation](interview.md).
-- To finish platform validation, supply a dedicated MySQL connection and rerun. Assemble and verify the [four Desktop pages](../dashboards/powerbi/README.md). Power BI Desktop was unavailable. No PBIX or Power BI screenshot is included.
+- [MySQL 8.0.45 verification](../verify_mysql.py) used a random loopback port and ephemeral credentials. Five tables, primary keys, three foreign keys, the journey view and row counts passed checks. All 27 queries matched SQLite across 3,848 rows after sorting with numeric tolerance 1e-7. Division precision is raised for the query session only. The same Python and Excel checks passed. The disposable server was shut down and removed.
+- [Power BI Desktop](../dashboards/powerbi/README.md) opened the local PBIP and refreshed five import partitions to Ready. [DAX checks](../verify_bi.ps1) matched 31 summary measures and four stage measures, five stages, nine campaigns, three channels, three months and three zones. Observed volume stayed at 18,991 under campaign filters. There were 1,607 simulated returning buyers across 2,162 repeat orders.
+- The four pages and 40 visual containers were checked structurally. Desktop control permission was unavailable for export. Rendered layout, slicer clicks, PBIX saving and PDF export remain unverified. No screenshots are claimed.
+- Final Pytest rerun passed all 11 cases.
 
 ## Local history
 
@@ -25,3 +28,6 @@ Run `git log --reverse --oneline` to include the documentation commit and any su
 |975f985|Excel and PivotTable|
 |ed5b8ec|Power BI build materials|
 |8049cd0|Integrated pipeline, timing correction, tests and findings|
+|62971f0|Portfolio documentation|
+|97d5806|Isolated MySQL verification|
+|73705e4|Native Power BI and DAX verification|

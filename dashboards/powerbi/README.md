@@ -1,27 +1,41 @@
-﻿# Build in Desktop
+﻿# FoodPulse Desktop project
 
-This is a report kit. No PBIX was built or tested. Run the pipeline first.
+The [PBIP](project/FoodPulse.pbip) links a native report to a five-table import model. The tracked Root parameter is a placeholder so the project can move between machines.
 
-1. Open a blank report, Transform data > Manage parameters > New. Create text parameter Root containing the absolute project folder without a trailing slash. Create a Blank Query named ReadTable. Replace its Advanced Editor contents with ReadTable.pq.
-2. Create five blank queries with these names and formula bar expressions. Close and apply.
+## Open with local data
 
-|Name|Expression|
-|---|---|
-|Observed|= ReadTable("processed","observed")|
-|Campaigns|= ReadTable("synthetic","campaigns")|
-|Sessions|= ReadTable("synthetic","sessions")|
-|Orders|= ReadTable("synthetic","orders")|
-|Events|= ReadTable("synthetic","events")|
+Run the [pipeline](../../README.md) once if the CSVs are missing. From the repository root run these commands in PowerShell.
 
-3. Remove auto relationships. Model view > Manage relationships. Use single direction from Campaigns[campaign] (1) to Sessions[campaign] (*), Sessions[sid] (1) to Events[sid] (*) and Sessions[sid] (1) to Orders[sid] (*). Force one-to-many even with one order per session. Leave Observed disconnected. Hide numeric identifiers from sums. Sort Events[stage] by Events[step]. Keep month as ISO text.
-4. Modeling > New measure, paste each line of Measures.dax separately in order. Format rates, losses, conversion, usage, shares, CTR and completion as percentages with two decimals. Use INR for monetary measures, decimal x for ROAS. View > Themes > Browse > theme.json.
-5. Use 1280 × 720 pages with 28 px margins, 16 px gaps, 48 px navy title strip, 92 px KPI row and two equal chart columns above a bottom detail matrix. Use 24 pt titles and 12 pt labels. Mark every simulated section in its heading. Use orange for losses and teal for completed volume. Include counts in rate tooltips.
+~~~powershell
+.\.venv\Scripts\python.exe build_bi.py --local
+Start-Process .\dashboards\powerbi\local\FoodPulse.pbip
+~~~
 
-|Page|Cards|Left and right charts|Bottom detail and filters|
-|---|---|---|---|
-|01 Executive • simulation with separate observed panel|Gross INR, Placed Orders, AOV, Completion Rate|Gross INR by Sessions day line and by Orders zone bar|Orange-bordered **Observed • selected customers only** line of Observed Orders by Observed month, tooltip Observed Buyers. Campaigns month filters simulated visuals only.|
-|02 Product • simulation|Conversion, Cart Loss, Checkout Loss|Funnel of Reached by Events stage and bar of Conversion by Campaigns channel|Stage matrix with Reached, Lost Sessions, Drop Rate. Slice Sessions segment and Campaigns month.|
-|03 Growth • simulation|Spend INR, First Buyers, CAC, ROAS|Cluster First Buyers and Repeat Orders by Campaigns month as order mix. Scatter CAC vs ROAS by campaign sized by spend.|Campaign matrix with CTR, Click Conversion, Net Basket, CPO, Discount Usage, Returning Buyers. Filter only Campaigns month and channel to preserve spend grain.|
-|04 Operations • simulation|Mean Minutes, Median Minutes, Late Share, Cancellation Rate|Placed Orders by hour_of_day sorted ascending and Late Share by zone|Rows rid, values Placed Orders, Completion Rate, Mean Minutes, Late Share. Highlight high delays. Slice zone and Campaigns month.|
+Use Home → Refresh after opening. The local folder is ignored. Alternatively open the tracked PBIP, edit the Root text parameter to the absolute repository directory without a trailing slash, and apply changes. Keep machine paths out of commits. The generator without --local rewrites the tracked template. Close Desktop before regenerating either copy.
 
-Keep filters page-local. Use Edit interactions to isolate observed visuals. Buyers can appear as both first and returning within a period. Check unfiltered totals against reports/insights/brief.md and data/processed/Summary.csv. Confirm stage losses sum to 17,505, then save locally as FoodPulse.pbix. Refresh after rerunning ETL.
+## Report map
+
+Each 1360 × 760 page has two dropdown slicers, four cards and three analytical visuals. Simulation labels cover Q1 2025. Currency is INR.
+
+|Page|Slicers|Decision|
+|---|---|---|
+|Executive|Month, channel|Compare daily gross and demand by zone. The separately labelled Encalientes panel tracks monthly observed counts independently.|
+|Product|Month, segment|Compare stages, prior-step losses and conversion by paid channel.|
+|Growth|Month, channel|Compare first and repeat orders, channel ROAS and campaign efficiency. Only campaign-level filters preserve spend grain.|
+|Operations|Month, zone|Compare hourly loads, delays above 45 minutes and restaurant performance.|
+
+Campaigns[campaign] filters Sessions[campaign]. Sessions[sid] filters Events[sid] and Orders[sid]. All three are single-direction one-to-many relationships. Observed remains disconnected. [Power Query](ReadTable.pq) supplies typed CSV partitions. [Measures](Measures.dax) are hosted on Sessions. The optional [theme](theme.json) can be imported separately.
+
+## Repeat the engine checks
+
+With only the local FoodPulse project open in Desktop, run from the repository root in Windows PowerShell. The check requires an exact Root match and validates the supplied seed.
+
+~~~powershell
+$app = @(Get-Process PBIDesktop | Where-Object MainWindowTitle -Like '*FoodPulse*')
+if ($app.Count -ne 1) { throw 'Select one FoodPulse Desktop instance' }
+$engine = Get-CimInstance Win32_Process -Filter "Name='msmdsrv.exe' AND ParentProcessId=$($app[0].Id)"
+$port = (Get-NetTCPConnection -OwningProcess $engine.ProcessId -State Listen | Select-Object -First 1).LocalPort
+powershell -NoProfile -ExecutionPolicy Bypass -File .\verify_bi.ps1 -Port $port -Refresh
+~~~
+
+The verifier checks results in the Desktop engine. It cannot inspect visual clipping or prove a mouse click works. See [validation](../../docs/validation.md).

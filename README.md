@@ -1,8 +1,8 @@
-﻿# FoodPulse — Food Delivery & Product Growth Analytics
+# FoodPulse — Food Delivery & Product Growth Analytics
 
 **Where should a delivery team investigate lost orders?** This portfolio project separates demand, product friction, acquisition costs and delivery failures. The observed sample supports restaurant demand analysis. A separate simulation lets the analyst follow one paid click through to delivery.
 
-[Decision brief](reports/insights/brief.md) · [Excel workbook](dashboards/excel/FoodPulse.xlsx) · [Executed notebook](notebooks/FoodPulse.ipynb) · [27 SQL queries](sql/analytics_queries.sql) · [Power BI build kit](dashboards/powerbi/README.md)
+[Decision brief](reports/insights/brief.md) · [Excel workbook](dashboards/excel/FoodPulse.xlsx) · [Executed notebook](notebooks/FoodPulse.ipynb) · [27 SQL queries](sql/analytics_queries.sql) · [Native Power BI project](dashboards/powerbi/README.md)
 
 ## Evidence
 
@@ -18,7 +18,7 @@
 ![Observed monthly orders](reports/figures/observed.png)
 ![Simulated funnel](reports/figures/funnel.png)
 
-The Excel workbook includes a native PivotTable, structured tables, filtered detail, three charts and 12 reconciled formula KPIs. The Power BI kit supplies a Power Query loader, 35 DAX measures, theme and layouts for Executive, Product, Growth and Operations. Building and validating a PBIX requires Desktop.
+The Excel workbook includes a native PivotTable, structured tables, filtered detail, three charts and 12 reconciled formula KPIs. The [native PBIP](dashboards/powerbi/project/FoodPulse.pbip) contains four pages and 40 visual containers. Desktop refreshed five tables and all 35 DAX measures matched reference checks. Rendered interactions remain unverified. No PBIX or PDF is included.
 
 ## Data and architecture
 
@@ -70,7 +70,7 @@ python -m venv .venv
 
 The third command runs the entire refresh. Pandas and NumPy prepare the inputs, SQLAlchemy loads SQLite by default, XlsxWriter builds Excel, OpenPyXL reads back results, and Jupyter executes Matplotlib and Seaborn EDA. With Windows Excel registered, the refresh uses local Excel automation for recalculation and a PivotTable. Set `$env:NATIVE_EXCEL="0"` before running to use cached formulas without a PivotTable. The pipeline replaces generated files. Keep custom edits separately.
 
-**MySQL 8 option.** Create an empty dedicated foodpulse database and a user with table, index, view and data privileges there. Copy .env.example to .env and set DATABASE_URL to the commented PyMySQL pattern with URL-encoded credentials. Run the same command. The loader replaces rows in its five tables and recreates the journey view, so use only a dedicated database. Local authentication failed and MySQL execution remains untested. Remove the override to restore SQLite.
+**MySQL 8 option.** Create an empty dedicated foodpulse database and a user with table, index, view and data privileges there. Copy .env.example to .env and set DATABASE_URL to the commented PyMySQL pattern with URL-encoded credentials. Run the same command. The loader replaces rows in its five tables and recreates the journey view, so use only a dedicated database. For isolated verification with MySQL Server 8.0 under Program Files, run `.\.venv\Scripts\python.exe verify_mysql.py` after the pipeline. MySQL 8.0.45 matched all 27 SQLite queries across 3,848 rows without changing the installed service. Remove the override to restore SQLite.
 
 ## Repository map
 
@@ -80,7 +80,7 @@ The third command runs the entire refresh. Pandas and NumPy prepare the inputs, 
 |data/raw, data/processed, data/synthetic|Generated cache, named query results plus observed input, independent scenario inputs. Excluded from Git.|
 |sql/ and tests/|DDL, analytical SQL and Pytest checks|
 |notebooks/ and reports/|Executed analysis, seven figures, [quality audit](reports/quality.csv) and recommendations|
-|dashboards/|Excel deliverable and Power BI materials|
+|dashboards/|Excel and native PBIP. Run `.\.venv\Scripts\python.exe build_bi.py --local` after ETL, open dashboards/powerbi/local/FoodPulse.pbip and refresh.|
 |docs/|[Methods](docs/methods.md), [résumé variants](docs/resume.md), [interview guide](docs/interview.md) and [validation record](docs/validation.md)|
 
 The sample overrepresents frequent users. Simulated behavior reflects explicit rules, including a fixed pool of potential buyers. The brief is a reviewed snapshot for the supplied seed. Reassess it after changing assumptions. Original code uses the [MIT license](LICENSE).
