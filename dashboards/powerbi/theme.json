@@ -1,0 +1,14 @@
+﻿{
+  "name": "FoodPulse | Coast",
+  "dataColors": [
+    "#0B7B75",
+    "#253E5E",
+    "#DE6839",
+    "#527FBA",
+    "#8E5F93",
+    "#D2A339"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#172F46",
+  "tableAccent": "#0B7B75"
+}
